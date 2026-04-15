@@ -21,9 +21,16 @@ dotenv.config();
 const app = express();
 const port = Number(process.env.PORT || 5000);
 const server = http.createServer(app);
+const defaultAllowedOrigins = ['http://localhost:5173', 'https://iplfront.vercel.app'];
+const configuredOrigins = process.env.CORS_ORIGIN || process.env.CLIENT_URL || defaultAllowedOrigins.join(',');
+const allowedOrigins = configuredOrigins
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 const io = new Server(server, {
   cors: {
-    origin: ['http://localhost:5173'],
+    origin: allowedOrigins,
     credentials: true,
   },
 });
@@ -31,7 +38,7 @@ const auctionEngine = new AuctionEngine(io);
 
 app.use(
   cors({
-    origin: ['http://localhost:5173'],
+    origin: allowedOrigins,
     credentials: true,
   }),
 );
@@ -143,5 +150,5 @@ io.on('connection', (socket) => {
 
 server.listen(port, () => {
   // eslint-disable-next-line no-console
-  console.log(`Server listening on http://localhost:${port}`);
+  console.log(`Server listening on port ${port}`);
 });
